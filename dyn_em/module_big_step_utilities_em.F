@@ -14,7 +14,7 @@
 MODULE module_big_step_utilities_em
 
    USE module_model_constants
-   USE module_state_description, only: p_qg, p_qs, p_qi, gdscheme, tiedtkescheme, ntiedtkescheme, kfetascheme, mskfscheme, &
+   USE module_state_description, only: p_qg, p_qs, p_qi, p_qni, gdscheme, tiedtkescheme, ntiedtkescheme, kfetascheme, mskfscheme, &
        g3scheme, gfscheme,p_qv, param_first_scalar, p_qr, p_qc, DFI_FWD
    USE module_configure, ONLY : grid_config_rec_type
    USE module_wrf_error
@@ -4992,6 +4992,7 @@ END SUBROUTINE phy_prep
                          RTHFTEN,  RQVFTEN,                           &
                          RUNDGDTEN, RVNDGDTEN, RTHNDGDTEN,            &
                          RPHNDGDTEN,RQVNDGDTEN, RMUNDGDTEN,           &
+                         RQVCONTEN, RQICONTEN, RQNICONTEN, RTHCONTEN, &
                          t_new, th_phy, qv,                           &
                          ids, ide, jds, jde, kds, kde,                &
                          ims, ime, jms, jme, kms, kme,                &
@@ -5051,6 +5052,12 @@ END SUBROUTINE phy_prep
 
    REAL,  DIMENSION( ims:ime, jms:jme )                            , &
           INTENT(INOUT)   ::                               RMUNDGDTEN
+
+   REAL,  DIMENSION( ims:ime, kms:kme, jms:jme )                   , &
+          INTENT(INOUT)   ::                               RQVCONTEN, &
+                                                           RQICONTEN, &
+                                                          RQNICONTEN, &
+                                                           RTHCONTEN
 
    REAL,  DIMENSION( ims:ime, kms:kme, jms:jme )                   , &
           INTENT(IN   )   ::                                t_new, qv   
@@ -5387,6 +5394,44 @@ END SUBROUTINE phy_prep
       ENDIF
 
     ENDIF
+
+    IF (P_QV .ge. PARAM_FIRST_SCALAR) THEN
+      DO J=j_start,j_end
+      DO K=k_start,k_end
+      DO I=i_start,i_end
+         RQVCONTEN(I,K,J)=RQVCONTEN(I,K,J)/(c1(k)*MUT(I,J)+c2(k))
+      ENDDO
+      ENDDO
+      ENDDO
+    ENDIF
+
+    IF (P_QI .ge. PARAM_FIRST_SCALAR) THEN
+      DO J=j_start,j_end
+      DO K=k_start,k_end
+      DO I=i_start,i_end
+         RQICONTEN(I,K,J)=RQICONTEN(I,K,J)/(c1(k)*MUT(I,J)+c2(k))
+      ENDDO
+      ENDDO
+      ENDDO
+    ENDIF
+
+    IF (P_QNI .ge. PARAM_FIRST_SCALAR) THEN
+      DO J=j_start,j_end
+      DO K=k_start,k_end
+      DO I=i_start,i_end
+         RQNICONTEN(I,K,J)=RQNICONTEN(I,K,J)/(c1(k)*MUT(I,J)+c2(k))
+      ENDDO
+      ENDDO
+      ENDDO
+    ENDIF
+
+   DO J=j_start,j_end
+   DO K=k_start,k_end
+   DO I=i_start,i_end
+      RTHCONTEN(I,K,J)=RTHCONTEN(I,K,J)/(c1(k)*MUT(I,J)+c2(k))
+   ENDDO
+   ENDDO
+   ENDDO
 
 END SUBROUTINE phy_prep_part2
 !------------------------------------------------------------

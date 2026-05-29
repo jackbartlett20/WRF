@@ -11145,7 +11145,7 @@ CONTAINS
 
 ! Limit upper bound of reice for Fu ice parameterization and convert
 ! from effective radius to generalized effective size (*1.0315; Fu, 1996)
-            if (iceflgsw .eq. 3) then
+            if (iceflgsw .ge. 3) then
                do k = kts, kte
                   reice(ncol,k) = reice(ncol,k) * 1.0315
                   reice(ncol,k) = min(140.0,reice(ncol,k))

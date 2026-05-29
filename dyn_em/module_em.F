@@ -17,7 +17,7 @@ MODULE module_em
 
   USE module_ieva_em, only: advect_u_implicit, advect_v_implicit, advect_w_implicit, advect_s_implicit, advect_ph_implicit, &
                             chk_ieva, ww_split, calc_mut_new
-  USE module_state_description, only: param_first_scalar, p_qr, p_qv, p_qc, p_qg, p_qi, p_qs, tiedtkescheme,ntiedtkescheme, heldsuarez, &
+  USE module_state_description, only: param_first_scalar, p_qr, p_qv, p_qc, p_qg, p_qi, p_qs, p_qni, tiedtkescheme,ntiedtkescheme, heldsuarez, &
         positivedef, gdscheme, g3scheme, gfscheme, kfetascheme, mskfscheme, monotonic, wenopd_scalar, weno_scalar, weno_mom
 
    USE module_damping_em, only: held_suarez_damp
@@ -1116,7 +1116,7 @@ SUBROUTINE rk_scalar_tend ( scs, sce, config_flags,          &
                             ids, ide, jds, jde, kds, kde,    &
                             ims, ime, jms, jme, kms, kme,    &
                             its, ite, jts, jte, kts, kte    )
-
+   
    IMPLICIT NONE
 
    !  Input data.
@@ -2093,6 +2093,7 @@ SUBROUTINE calculate_phy_tend (config_flags,c1,c2,                     &
                      rqviauten,rqciauten,rqriauten,                    &
                      rqiiauten,rqsiauten,rqgiauten,                    &
                      rmuiauten,rphiauten,                              &
+                     RQVCONTEN, RQICONTEN, RQNICONTEN, RTHCONTEN,      &
                      u_iau,v_iau,t_iau,ph_iau,                         &
                      mu_iau,qv_iau,qc_iau,qr_iau,                      &
                      qi_iau,qs_iau,qg_iau,                             &
@@ -2186,6 +2187,12 @@ SUBROUTINE calculate_phy_tend (config_flags,c1,c2,                     &
 
       REAL,     DIMENSION( ims:ime, jms:jme ),                         &
                 INTENT(INOUT)   ::                          RMUIAUTEN
+
+      REAL,     DIMENSION( ims:ime , kms:kme , jms:jme ),              &
+                INTENT(INOUT)   ::                          RQVCONTEN, &
+                                                            RQICONTEN, &
+                                                           RQNICONTEN, &
+                                                            RTHCONTEN 
 
       REAL,     DIMENSION( ims:ime , kms:kme , jms:jme ),              &
                 INTENT(IN   )   ::                                     &
@@ -2574,6 +2581,44 @@ SUBROUTINE calculate_phy_tend (config_flags,c1,c2,                     &
       ENDIF
 
    ENDIF
+
+   IF (P_QV .ge. PARAM_FIRST_SCALAR) THEN
+      DO J=jts,jtf
+      DO K=kts,ktf
+      DO I=its,itf
+         RQVCONTEN(I,K,J)=(c1(k)*mut(I,J)+c2(k))*RQVCONTEN(I,K,J)
+      ENDDO
+      ENDDO
+      ENDDO
+   ENDIF
+
+   IF (P_QI .ge. PARAM_FIRST_SCALAR) THEN
+      DO J=jts,jtf
+      DO K=kts,ktf
+      DO I=its,itf
+         RQICONTEN(I,K,J)=(c1(k)*mut(I,J)+c2(k))*RQICONTEN(I,K,J)
+      ENDDO
+      ENDDO
+      ENDDO
+   ENDIF
+
+   IF (P_QNI .ge. PARAM_FIRST_SCALAR) THEN
+      DO J=jts,jtf
+      DO K=kts,ktf
+      DO I=its,itf
+         RQNICONTEN(I,K,J)=(c1(k)*mut(I,J)+c2(k))*RQNICONTEN(I,K,J)
+      ENDDO
+      ENDDO
+      ENDDO
+   ENDIF
+
+   DO J=jts,jtf
+   DO K=kts,ktf
+   DO I=its,itf
+      RTHCONTEN(I,K,J)=(c1(k)*mut(I,J)+c2(k))*RTHCONTEN(I,K,J)
+   ENDDO
+   ENDDO
+   ENDDO
 
 END SUBROUTINE calculate_phy_tend
 

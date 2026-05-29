@@ -42,6 +42,7 @@ SUBROUTINE update_phy_ten(rph_tendf,rt_tendf,ru_tendf,rv_tendf,moist_tendf, &
                       rqviauten,rqciauten,rqriauten,                        &
                       rqiiauten,rqsiauten,rqgiauten,                        &
                       rphiauten,rmuiauten,                                  &
+                      RQVCONTEN, RQICONTEN, RQNICONTEN, RTHCONTEN,          &
                       n_moist,n_scalar,config_flags,rk_step,adv_moist_cond, &
                       ids, ide, jds, jde, kds, kde,                         &
                       ims, ime, jms, jme, kms, kme,                         &
@@ -117,7 +118,11 @@ SUBROUTINE update_phy_ten(rph_tendf,rt_tendf,ru_tendf,rv_tendf,moist_tendf, &
                                                       RQRIAUTEN, &
                                                       RQIIAUTEN, &
                                                       RQSIAUTEN, &
-                                                      RQGIAUTEN
+                                                      RQGIAUTEN, &
+                                                      RQVCONTEN, &
+                                                      RQICONTEN, &
+                                                     RQNICONTEN, &
+                                                      RTHCONTEN
 
    REAL, DIMENSION(ims:ime, jms:jme), INTENT(IN  ) :: RMUNDGDTEN, &
                                                        RMUIAUTEN
@@ -196,6 +201,14 @@ SUBROUTINE update_phy_ten(rph_tendf,rt_tendf,ru_tendf,rv_tendf,moist_tendf, &
                       rt_tendf,ru_tendf,rv_tendf,              &
                       mu_tendf, moist_tendf,                   &
                       rthfrten,rqvfrten,                       &
+                      ids, ide, jds, jde, kds, kde,            &
+                      ims, ime, jms, jme, kms, kme,            &
+                      its, ite, jts, jte, kts, kte             )
+
+   CALL phy_contrail_ten(config_flags, n_moist, n_scalar,      &
+                      moist_tendf, scalar_tendf, rt_tendf,     &
+                      RQVCONTEN, RQICONTEN, RQNICONTEN,        &
+                      RTHCONTEN,                               &
                       ids, ide, jds, jde, kds, kde,            &
                       ims, ime, jms, jme, kms, kme,            &
                       its, ite, jts, jte, kts, kte             )
@@ -2204,6 +2217,74 @@ SUBROUTINE phy_fr_ten(config_flags,rk_step,n_moist,            &
    END SELECT
 
 END SUBROUTINE phy_fr_ten
+
+!=================================================================
+SUBROUTINE phy_contrail_ten(config_flags, n_moist, n_scalar,   &
+                      moist_tendf, scalar_tendf, rt_tendf,     &
+                      RQVCONTEN, RQICONTEN, RQNICONTEN,        &
+                      RTHCONTEN,                               &
+                      ids, ide, jds, jde, kds, kde,            &
+                      ims, ime, jms, jme, kms, kme,            &
+                      its, ite, jts, jte, kts, kte             )
+!-----------------------------------------------------------------
+   IMPLICIT NONE
+!-----------------------------------------------------------------
+   TYPE(grid_config_rec_type) , INTENT(IN) :: config_flags
+
+   INTEGER , INTENT(IN)        ::  ids, ide, jds, jde, kds, kde, &
+                                   ims, ime, jms, jme, kms, kme, &
+                                   its, ite, jts, jte, kts, kte, &
+                                   n_moist, n_scalar
+
+   REAL, DIMENSION(ims:ime, kms:kme, jms:jme), INTENT(IN) :: &
+                                                       RQVCONTEN, &
+                                                       RQICONTEN, &
+                                                       RQNICONTEN, &
+                                                       RTHCONTEN
+
+   REAL, DIMENSION(ims:ime, kms:kme, jms:jme, n_moist), INTENT(INOUT) :: &
+                                                       moist_tendf
+
+   REAL, DIMENSION(ims:ime, kms:kme, jms:jme, n_scalar), INTENT(INOUT) :: &
+                                                       scalar_tendf
+
+   REAL , DIMENSION(ims:ime , kms:kme, jms:jme), INTENT(INOUT) :: &
+                                                       rt_tendf
+
+! LOCAL VARS
+
+   INTEGER :: i,j,k
+
+   if (P_QV .ge. PARAM_FIRST_SCALAR) &
+           CALL add_a2a(moist_tendf(ims,kms,jms,P_QV),           &
+                RQVCONTEN,                                       &
+                config_flags,                                    &
+                ids,ide, jds, jde, kds, kde,                     &
+                ims, ime, jms, jme, kms, kme,                    &
+                its, ite, jts, jte, kts, kte                     )
+
+   if (P_QI .ge. PARAM_FIRST_SCALAR) &
+           CALL add_a2a(moist_tendf(ims,kms,jms,P_QI),           &
+                RQICONTEN,                                       &
+                config_flags,                                    &
+                ids,ide, jds, jde, kds, kde,                     &
+                ims, ime, jms, jme, kms, kme,                    &
+                its, ite, jts, jte, kts, kte                     )
+
+   if (P_QNI .ge. PARAM_FIRST_SCALAR) &
+           CALL add_a2a(scalar_tendf(ims,kms,jms,P_QNI),         &
+                RQNICONTEN,                                      &
+                config_flags,                                    &
+                ids,ide, jds, jde, kds, kde,                     &
+                ims, ime, jms, jme, kms, kme,                    &
+                its, ite, jts, jte, kts, kte                     )
+
+   CALL add_a2a(rt_tendf,RTHCONTEN,config_flags,                 &
+                ids,ide, jds, jde, kds, kde,                     &
+                ims, ime, jms, jme, kms, kme,                    &
+                its, ite, jts, jte, kts, kte                     )
+
+END SUBROUTINE phy_contrail_ten
 
 !----------------------------------------------------------------------
 SUBROUTINE advance_ppt(RTHCUTEN,RQVCUTEN,RQCCUTEN,RQRCUTEN,           &

@@ -440,10 +440,12 @@ state    real    xj                   -       misc     -     -    r
 state    real    vc_i                 -       misc     -     -    r
 state    real    vc_j                 -       misc     -     -    r
 
-# Contrail ice mass field; misc instead of moist to ensure it is available no matter the microphysics option
-state   real    qicontrail      ikj   misc   1   -   rh   "QIcontrail"    "Contrail ice mixing ratio"       "kg kg-1"
-# Contrail effective radius field
-state   real    reicontrail     ikj   misc   1   -   rh   "REIcontrail"   "Effective radius contrail ice"   "m"
+state   real    qicontrail      ikj   misc   1   -   rh   "QIcontrail"    "Live ontrail ice mass mixing ratio" "kg kg-1"
+state   real    reicontrail     ikj   misc   1   -   rh   "REIcontrail"   "Effective radius of live contrail ice" "m"
+state   real    RQVCONTEN       ikj   misc   1   -   r    "RQVCONTEN"     "Q_V tendency due to contrail coupling" "kg kg-1 s-1"
+state   real    RQICONTEN       ikj   misc   1   -   r    "RQICONTEN"     "Q_I tendency due to contrail coupling" "kg kg-1 s-1"
+state   real    RQNICONTEN      ikj   misc   1   -   r    "RQNICONTEN"    "Q_NI tendency due to contrail coupling" "# kg-1 s-1"
+state   real    RTHCONTEN       ikj   misc   1   -   r    "RTHCONTEN"     "theta tendency due to contrail coupling" "K s-1"
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # Scalar (4D) arrays
@@ -499,9 +501,9 @@ state    real   qnifa2d          ij     misc        1         -     i01{17}rhdu 
 state    real   qnbca2d          ij     misc        1         -     i01{17}rhdu "QNBCA2D"     "Surface black carbon number conc emission"  "kg-1 s-1"
 state    real   qnocbb2d         ij     misc        1         -     i01{17}rhdu "QNOCBB2D"    "Surface organic carbon biomass burning number conc emission"  "kg-1 s-1"
 state    real   qnbcbb2d         ij     misc        1         -     i01{17}rhdu "QNBCBB2D"    "Surface black carbon biomass burning number conc emission"  "kg-1 s-1"
-state    real   re_cloud         ikj    misc        1         -     r        "RE_CLOUD"       "Effective radius cloud water"  "m"
-state    real   re_ice           ikj    misc        1         -     r        "RE_ICE"         "Effective radius cloud ice"    "m"
-state    real   re_snow          ikj    misc        1         -     r        "RE_SNOW"        "Effective radius snow"         "m"
+state    real   re_cloud         ikj    misc        1         -     rh       "RE_CLOUD"       "Effective radius cloud water"  "m"
+state    real   re_ice           ikj    misc        1         -     rh       "RE_ICE"         "Effective radius cloud ice"    "m"
+state    real   re_snow          ikj    misc        1         -     rh       "RE_SNOW"        "Effective radius snow"         "m"
 state    real   re_cloud_gsfc    ikj    misc        1         -     rh       "RE_CLOUD_GSFC"  "Cloud Water effective radius"      "micron"
 state    real   re_rain_gsfc     ikj    misc        1         -     rh       "RE_RAIN_GSFC"   "Rain Water effective radius"       "micron"
 state    real   re_ice_gsfc      ikj    misc        1         -     rh       "RE_ICE_GSFC"    "Cloud Ice effective radius"        "micron"

@@ -406,6 +406,8 @@ BENCH_START(cal_phy_tend)
                      grid%rqviauten,grid%rqciauten,grid%rqriauten,     &
                      grid%rqiiauten,grid%rqsiauten,grid%rqgiauten,     &
                      grid%rmuiauten,grid%rphiauten,                    &
+                     grid%RQVCONTEN, grid%RQICONTEN, grid%RQNICONTEN,  &
+                     grid%RTHCONTEN,                                   &
                      grid%u_iau,grid%v_iau,grid%t_iau,grid%ph_iau,     &
                      grid%mu_iau,grid%qv_iau,grid%qc_iau,grid%qr_iau,  &
                      grid%qs_iau,grid%qi_iau,grid%qg_iau,              &
@@ -819,6 +821,8 @@ BENCH_START(update_phy_ten_tim)
                            grid%rqviauten,grid%rqciauten,grid%rqriauten,    &
                            grid%rqiiauten,grid%rqsiauten,grid%rqgiauten,    &
                            grid%rphiauten,grid%rmuiauten,                   &
+                           grid%RQVCONTEN, grid%RQICONTEN, grid%RQNICONTEN, &
+                           grid%RTHCONTEN,                                  &
                            num_moist,num_scalar,config_flags,rk_step,       &
                            grid%adv_moist_cond,                             &
                            ids, ide, jds, jde, kds, kde,                    &
